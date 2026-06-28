@@ -5,7 +5,7 @@ from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes, CallbackQueryHandler
 
 # --- CONFIGURATION (Apni details yahan dalein) ---
-BOT_TOKEN = "8778633556:AAEofiF5y2gfG_GHiIZbCJsPMwKDhALaeDE"            # BotFather se mila token
+BOT_TOKEN = "8778633556:AAGcjBoUXwGBC1won0lz0mcJSVxmBMp8lAQ"            # BotFather se mila token
 ADMIN_ID = 554649415                         # Aapka numeric Telegram ID
 
 # Multi-Channel Force Join List (Jitne chahein add karein)
