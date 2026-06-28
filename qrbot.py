@@ -51,29 +51,39 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 # QR Code Generator & Anti-Spam Function
+# QR Code Generator & Anti-Spam Function (Error Fixed)
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    # CRITICAL FIX: Agar effective_user None hai toh request ko yahi drop kar do
+    if not update.effective_user:
+        return
+
     user_id = update.effective_user.id
-    user_text = update.message.text
+    user_text = update.message.text if update.message else None
     current_time = time.time()
 
-    if user_text.startswith('/'):
-        return  # Commands ko skip karein
+    # Agar message me text nahi hai ya commands hain toh skip karein
+    if not user_text or user_text.startswith('/'):
+        return  
 
     # ⏱️ ANTI-SPAM FEATURE (5 Seconds Cooldown)
     if user_id in USER_LAST_MESSAGE_TIME:
         time_difference = current_time - USER_LAST_MESSAGE_TIME[user_id]
         if time_difference < 5 and user_id != ADMIN_ID:
-            await update.message.reply_text("⚠️ **Spam Alert!** Kripya agla QR code banane se pehle 5 second ka intezar karein.")
+            if update.message:
+                await update.message.reply_text("⚠️ **Spam Alert!** Kripya agla QR code banane se pehle 5 second ka intezar karein.")
             return
 
     # Update last message timestamp
     USER_LAST_MESSAGE_TIME[user_id] = current_time
 
     if not await is_user_joined(update, context):
-        await update.message.reply_text("Pehle upar diye gaye sabhi channels ko join karein!")
+        if update.message:
+            await update.message.reply_text("Pehle upar diye gaye sabhi channels ko join karein!")
         return
 
-    status_msg = await update.message.reply_text("⏳ QR Code generate ho raha hai...")
+    status_msg = None
+    if update.message:
+        status_msg = await update.message.reply_text("⏳ QR Code generate ho raha hai...")
 
     try:
         # High Quality Cut-to-Cut QR Configuration (border=0)
@@ -90,17 +100,21 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         photo_path = f"qr_{user_id}.png"
         img.save(photo_path)
 
-        with open(photo_path, 'rb') as photo:
-            await update.message.reply_photo(
-                photo=photo, 
-                caption="✅ Aapka Perfect QR Code taiyar hai!"
-            )
+        if update.message:
+            with open(photo_path, 'rb') as photo:
+                await update.message.reply_photo(
+                    photo=photo, 
+                    caption="✅ Aapka Cut-to-Cut QR Code taiyar hai!"
+                )
         
-        os.remove(photo_path)
-        await status_msg.delete()
+        if os.path.exists(photo_path):
+            os.remove(photo_path)
+        if status_msg:
+            await status_msg.delete()
 
     except Exception as e:
-        await status_msg.edit_text("❌ QR Code banane me koi dikkat aayi.")
+        if status_msg:
+            await status_msg.edit_text("❌ QR Code banane me koi dikkat aayi.")
         print(f"QR Error: {e}")
 
 # Callback Query Handler
