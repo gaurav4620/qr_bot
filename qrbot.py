@@ -104,7 +104,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             with open(photo_path, 'rb') as photo:
                 await update.message.reply_photo(
                     photo=photo, 
-                    caption="✅ Aapka Cut-to-Cut QR Code taiyar hai!"
+                    caption="✅ Aapka Perfect Cut QR Code taiyar hai!\n\nJoin: @offerfactorynew \n\nJoin: @SheinFrsh_bot"
                 )
         
         if os.path.exists(photo_path):
